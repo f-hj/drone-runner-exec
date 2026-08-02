@@ -10,7 +10,7 @@ import (
 
 	"github.com/drone-runners/drone-runner-exec/command/service"
 
-	"gopkg.in/alecthomas/kingpin.v2"
+	"github.com/alecthomas/kingpin/v2"
 )
 
 // program version
@@ -28,6 +28,8 @@ func Command() {
 	registerDaemon(app)
 	service.Register(app)
 
-	kingpin.Version(version)
+	// the version must be registered with the app being parsed,
+	// not the global kingpin command line.
+	app.Version(version)
 	kingpin.MustParse(app.Parse(os.Args[1:]))
 }

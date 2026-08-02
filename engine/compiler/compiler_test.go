@@ -2,6 +2,7 @@
 // Use of this source code is governed by the Polyform License
 // that can be found in the LICENSE file.
 
+//go:build !windows
 // +build !windows
 
 package compiler
@@ -9,7 +10,6 @@ package compiler
 import (
 	"context"
 	"encoding/json"
-	"io/ioutil"
 	"os"
 	"testing"
 
@@ -124,7 +124,7 @@ func TestCompile_Secrets(t *testing.T) {
 	if diff := cmp.Diff(got, want); len(diff) != 0 {
 		// TODO(bradrydzewski) ordering is not guaranteed. this
 		// unit tests needs to be adjusted accordingly.
-		t.Skipf(diff)
+		t.Skip(diff)
 	}
 }
 
@@ -163,7 +163,7 @@ func testCompile(t *testing.T, source, golden string) *engine.Spec {
 	compiler.Pipeline = manifest.Resources[0].(*resource.Pipeline)
 	got := compiler.Compile(nocontext)
 
-	raw, err := ioutil.ReadFile(golden)
+	raw, err := os.ReadFile(golden)
 	if err != nil {
 		t.Error(err)
 	}
@@ -177,7 +177,7 @@ func testCompile(t *testing.T, source, golden string) *engine.Spec {
 	ignore := cmpopts.IgnoreFields(engine.Step{}, "Envs", "Secrets")
 	if diff := cmp.Diff(got, want, ignore); len(diff) != 0 {
 		dump(got)
-		t.Errorf(diff)
+		t.Error(diff)
 	}
 
 	return got

@@ -7,7 +7,7 @@ package command
 import (
 	"context"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"os"
 	"strings"
 	"time"
@@ -22,12 +22,12 @@ import (
 	"github.com/drone/runner-go/environ"
 	"github.com/drone/runner-go/manifest"
 	"github.com/drone/runner-go/pipeline"
-	"github.com/drone/runner-go/pipeline/console"
+	"github.com/drone/runner-go/pipeline/streamer/console"
 	"github.com/drone/runner-go/secret"
 	"github.com/drone/signal"
 
+	"github.com/alecthomas/kingpin/v2"
 	"github.com/mattn/go-isatty"
-	"gopkg.in/alecthomas/kingpin.v2"
 )
 
 type execCommand struct {
@@ -42,7 +42,7 @@ type execCommand struct {
 }
 
 func (c *execCommand) run(*kingpin.ParseContext) error {
-	rawsource, err := ioutil.ReadAll(c.Source)
+	rawsource, err := io.ReadAll(c.Source)
 	if err != nil {
 		return err
 	}

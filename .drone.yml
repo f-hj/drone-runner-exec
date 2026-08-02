@@ -1,11 +1,10 @@
 kind: pipeline
+type: kubernetes
 name: default
 
 steps:
 - name: test
-  image: golang:1.17
-  environment:
-    GO111MODULE: on
+  image: golang:1.25
   commands:
   - go test -v -cover ./...
   volumes:
@@ -13,9 +12,7 @@ steps:
     path: /go
 
 - name: build
-  image: golang:1.17
-  environment:
-    GO111MODULE: on
+  image: golang:1.25
   commands:
   - sh scripts/build_all.sh
   - sh scripts/bundle.sh
