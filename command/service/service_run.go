@@ -7,8 +7,8 @@ package service
 import (
 	"github.com/drone-runners/drone-runner-exec/daemon/service"
 
+	"github.com/alecthomas/kingpin/v2"
 	"github.com/joho/godotenv"
-	"gopkg.in/alecthomas/kingpin.v2"
 )
 
 type runCommand struct {

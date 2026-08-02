@@ -10,7 +10,7 @@ import (
 
 	"github.com/drone-runners/drone-runner-exec/daemon/service"
 
-	"gopkg.in/alecthomas/kingpin.v2"
+	"github.com/alecthomas/kingpin/v2"
 )
 
 type installCommand struct {

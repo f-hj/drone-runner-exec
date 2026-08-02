@@ -7,12 +7,25 @@ package daemon
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"runtime"
+	"strings"
 
 	"github.com/kelseyhightower/envconfig"
 
 	"github.com/joho/godotenv"
 )
+
+// directories that are on the PATH of an interactive macOS shell,
+// but missing from the minimal PATH that launchd hands a service.
+// homebrew installs to /opt/homebrew on apple silicon and to
+// /usr/local on intel.
+var darwinPath = []string{
+	"/opt/homebrew/bin",
+	"/opt/homebrew/sbin",
+	"/usr/local/bin",
+	"/usr/local/sbin",
+}
 
 // Config stores the system configuration.
 type Config struct {
@@ -135,7 +148,33 @@ func FromEnviron() (Config, error) {
 		default:
 			config.Runner.Environ["PATH"] = path
 		}
+	} else if runtime.GOOS == "darwin" {
+		// launchd starts a service with a minimal PATH that omits
+		// the directories where homebrew and similar tooling install
+		// binaries. this appends them so that a pipeline executed by
+		// the service resolves the same commands as one executed
+		// from an interactive shell.
+		config.Runner.Environ["PATH"] = appendPath(
+			os.Getenv("PATH"), darwinPath...)
 	}
 
 	return config, nil
+}
+
+// helper function appends the named directories to the path,
+// skipping any directory already present.
+func appendPath(path string, dirs ...string) string {
+	items := filepath.SplitList(path)
+	seen := map[string]struct{}{}
+	for _, item := range items {
+		seen[item] = struct{}{}
+	}
+	for _, dir := range dirs {
+		if _, ok := seen[dir]; ok {
+			continue
+		}
+		items = append(items, dir)
+		seen[dir] = struct{}{}
+	}
+	return strings.Join(items, string(filepath.ListSeparator))
 }

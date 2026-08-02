@@ -9,9 +9,9 @@ import (
 
 	"github.com/drone-runners/drone-runner-exec/daemon"
 
+	"github.com/alecthomas/kingpin/v2"
 	"github.com/drone/signal"
 	"github.com/joho/godotenv"
-	"gopkg.in/alecthomas/kingpin.v2"
 )
 
 type daemonCommand struct {

@@ -4,5 +4,5 @@
 
 package mock
 
-//go:generate mockgen -package=mock -destination=mock_engine_gen.go github.com/drone-runners/drone-runner-exec/engine Engine
-//go:generate mockgen -package=mock -destination=mock_execer_gen.go github.com/drone-runners/drone-runner-exec/runtime Execer
+//go:generate go tool mockgen -package=mock -destination=mock_engine_gen.go github.com/drone-runners/drone-runner-exec/engine Engine
+//go:generate go tool mockgen -package=mock -destination=mock_execer_gen.go github.com/drone-runners/drone-runner-exec/runtime Execer

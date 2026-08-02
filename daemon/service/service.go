@@ -6,6 +6,7 @@ package service
 
 import (
 	"os"
+	"path/filepath"
 	"runtime"
 
 	"github.com/kardianos/service"
@@ -39,10 +40,17 @@ func New(conf Config) (service.Service, error) {
 
 	switch runtime.GOOS {
 	case "darwin":
+		userService := os.Getuid() != 0
 		config.Option = service.KeyValue{
 			"KeepAlive":   true,
 			"RunAtLoad":   true,
-			"UserService": os.Getuid() != 0,
+			"UserService": userService,
+		}
+		// launchd writes the process stdout and stderr to a file.
+		// without this the files default to the home directory of
+		// the user that installed the service.
+		if dir := logDir(userService); dir != "" {
+			config.Option["LogDirectory"] = dir
 		}
 	case "windows":
 		if conf.Username != "" {
@@ -55,4 +63,18 @@ func New(conf Config) (service.Service, error) {
 
 	m := new(manager)
 	return service.New(m, config)
+}
+
+// helper function returns the directory that launchd should use
+// for the service stdout and stderr files. it returns an empty
+// string to fall back to the library default.
+func logDir(userService bool) string {
+	if !userService {
+		return "/var/log"
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(home, "Library", "Logs")
 }
