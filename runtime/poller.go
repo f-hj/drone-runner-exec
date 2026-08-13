@@ -8,6 +8,8 @@ package runtime
 
 import (
 	"context"
+	"fmt"
+	"runtime/debug"
 	"sync"
 
 	"github.com/drone/runner-go/client"
@@ -49,9 +51,18 @@ func (p *Poller) Poll(ctx context.Context, n int) {
 
 // poll requests a stage for execution from the server, and then
 // dispatches for execution.
-func (p *Poller) poll(ctx context.Context, thread int) error {
+func (p *Poller) poll(ctx context.Context, thread int) (err error) {
 	log := logger.FromContext(ctx).WithField("thread", thread)
 	log.WithField("thread", thread).Debug("request stage from remote server")
+
+	defer func() {
+		if r := recover(); r != nil {
+			log.WithField("panic", r).
+				WithField("stack", string(debug.Stack())).
+				Error("recovered from panic while handling stage")
+			err = fmt.Errorf("panic while handling stage: %v", r)
+		}
+	}()
 
 	// request a new build stage for execution from the central
 	// build server.

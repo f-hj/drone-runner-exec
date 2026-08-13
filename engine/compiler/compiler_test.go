@@ -128,6 +128,50 @@ func TestCompile_Secrets(t *testing.T) {
 	}
 }
 
+func TestCompile_EmptyEnvVar(t *testing.T) {
+	m, err := manifest.ParseFile("testdata/env_empty.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pipeline := m.Resources[0].(*resource.Pipeline)
+
+	if v, ok := pipeline.Steps[0].Environment["EMPTY"]; !ok {
+		t.Fatal("Expect EMPTY key present in the manifest")
+	} else if v != nil {
+		t.Fatalf("Expect nil variable for an empty yaml value, got %+v", v)
+	}
+
+	compiler := Compiler{
+		Manifest: m,
+		Pipeline: pipeline,
+		Build:    &drone.Build{},
+		Repo:     &drone.Repo{},
+		Stage:    &drone.Stage{},
+		System:   &drone.System{},
+		Netrc:    &drone.Netrc{},
+		Secret: secret.StaticVars(map[string]string{
+			"token": "12345",
+		}),
+	}
+	ir := compiler.Compile(nocontext)
+
+	step := ir.Steps[0]
+	if got, want := step.Envs["EMPTY"], ""; got != want {
+		t.Errorf("Got EMPTY %q, want %q", got, want)
+	}
+	if got, want := step.Envs["VALUE"], "hello"; got != want {
+		t.Errorf("Got VALUE %q, want %q", got, want)
+	}
+	for _, secret := range step.Secrets {
+		if secret.Env == "EMPTY" {
+			t.Error("Expect empty variable is not treated as a secret")
+		}
+	}
+	if len(step.Secrets) != 1 || step.Secrets[0].Env != "SECRET" {
+		t.Errorf("Expect only SECRET requested as a secret, got %+v", step.Secrets)
+	}
+}
+
 // helper function parses and compiles the source file and then
 // compares to a golden json file.
 func testCompile(t *testing.T, source, golden string) *engine.Spec {
